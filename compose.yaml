@@ -1,0 +1,25 @@
+secrets:
+  db_password:
+    file: .secrets/db-password
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: estore
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_password
+      POSTGRES_DB: estore
+    volumes:
+      - .database:/var/lib/postgresql/data
+    ports:
+      - 5432:5432
+    secrets:
+      - db_password
+    healthcheck:
+      test: [ "CMD", "pg_isready", "-U", "estore" ]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+volumes:
+  database: {}
