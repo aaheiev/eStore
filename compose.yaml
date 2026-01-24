@@ -1,6 +1,6 @@
 secrets:
   db_password:
-    file: .secrets/db-password
+    file: .secrets/db-password.txt
 services:
   postgres:
     image: postgres:18-alpine
