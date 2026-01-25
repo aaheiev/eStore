@@ -1,0 +1,42 @@
+---
+secrets:
+  ubibot_account_key:
+    file: .secrets/ubibot-account-key
+#  grafana_admin_password:
+#    file: .secrets/grafana-admin-password
+  grafana_db_password:
+    file: .secrets/grafana-db-password
+#  grafana_secret_key:
+#    file: .secrets/grafana-secret-key
+#  grafana_auth_google_client_id:
+#    file: .secrets/grafana-auth-google-client-id
+#  grafana_auth_google_client_secret:
+#    file: .secrets/grafana-auth-google-client-secret
+  sensors_rails_master_key:
+    file: .secrets/sensors-rails-master-key
+  sensors_db_password:
+    file: .secrets/sensors-db-password
+services:
+
+  postgres:
+    image:                    timescale/timescaledb:latest-pg17-oss
+    environment:
+      POSTGRES_USER:          sensors
+      POSTGRES_PASSWORD_FILE: /run/secrets/sensors_db_password
+      POSTGRES_DB:            sensors
+      GRAFANA_DB_PASS_FILE:   /run/secrets/grafana_db_password
+    volumes:
+      - ./.database:/var/lib/postgresql/data
+      - ../data/csv-export:/data
+#      - ./db/init-grafana-db.sh:/docker-entrypoint-initdb.d/010_init_grafana_db.sh
+    ports:
+      - 5432:5432
+    secrets:
+      - sensors_db_password
+      - grafana_db_password
+    healthcheck:
+      test:                   ["CMD", "pg_isready", "-U", "sensors"]
+      interval:               5s
+      timeout:                5s
+      retries:                5
+    restart:                  unless-stopped
